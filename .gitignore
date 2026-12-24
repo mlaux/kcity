@@ -17,3 +17,9 @@ kcity.zip
 compress
 walkmap
 *.cwm
+
+# audio tools
+sound/assembler/asm700
+sound/export/brrenc
+sound/export/tests/test
+sound/test-progs/*/build
