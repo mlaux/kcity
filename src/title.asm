@@ -54,7 +54,7 @@ state_title_init
     sta my_tm
     jsr disable_force_blank
 
-    ldx	#3
+    ldx	#0
 	jsr	spcLoad
     ldx #0
     jsr spcPlay
@@ -91,6 +91,8 @@ state_title_init
     stz title_tile_anim_step
     lda #FISH_ANIMATION_START_DELAY
     sta title_tile_anim_delay
+    stz title_newt_frame
+    stz title_newt_timer
 
     rts
 
@@ -156,6 +158,7 @@ _full_title
     jmp hide_newt
 
 _animate
+    jsr animate_newt
     lda frame_counter
     and #$f
     bne +
@@ -403,6 +406,11 @@ NEWT_OAM_ATTRIBUTES = $38
 NEWT_TILES .byte 12, 0, 2, 10, 4, 6, 8, 32, 14
 NEWT_X_COORDS .byte $0, $10, $20, $30, $10, $20, $30, $10, $20
 NEWT_Y_COORDS .byte $0, $0, $0, $0, $10, $10, $10, $20, $20
+; oam_data_id[NEWT_ANIMATION_TARGETS[title_newt_frame]] = NEWT_ANIMATION_TILES[title_newt_frame]
+NEWT_ANIMATION_TARGETS .byte 1, 2, 1, 2, 0, 0
+NEWT_ANIMATION_TILES .byte 36, 34, 0, 2, 38, 12
+NEWT_ANIMATION_DURATIONS .byte $10, $10, $10, $20, $40, $40
+NEWT_ANIMATION_COUNT = 6
 
 SNAIL_OAM_INDEX = 9
 SNAIL_FRAMES .byte 78, 96
@@ -492,12 +500,12 @@ move_creatures
     inc title_dragonfly_y_lookup
     ; commented so it moves up relative to scroll
     ; dec title_dragonfly_y_base
-    bra _scroll_newt
+    bra _scroll_others
 
 _no_dragonfly
     lda #$e0
     sta oam_data_y + (4*DRAGONFLY_OAM_INDEX)
-_scroll_newt
+_scroll_others
     ; scroll at the same speed as the background so visual placement is the same
     ; +1 for snail
     ldy #NEWT_TILE_COUNT + 1
@@ -540,6 +548,36 @@ animate_snail
     sep #$20
     sta oam_data_id + (4*SNAIL_OAM_INDEX)
     rep #$20
+    rts
+
+animate_newt
+.al
+.xl
+    lda title_newt_timer
+    beq +
+    dec title_newt_timer
+    bne _done
+
++   ldy title_newt_frame
+    lda NEWT_ANIMATION_DURATIONS,y
+    and #$ff
+    sta title_newt_timer
+    lda NEWT_ANIMATION_TARGETS,y
+    and #$ff
+    asl
+    asl
+    tax
+    sep #$20
+    lda NEWT_ANIMATION_TILES,y
+    sta oam_data_id,x
+    rep #$20
+
+    iny
+    cpy #NEWT_ANIMATION_COUNT
+    bne +
+    ldy #0
++   sty title_newt_frame
+_done
     rts
 
 hide_newt

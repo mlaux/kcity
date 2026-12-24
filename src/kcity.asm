@@ -176,6 +176,8 @@ my_m7d .word ?
 my_m7x .word ?
 my_m7y .word ?
 
+title_newt_frame .word ?
+title_newt_timer .word ?
 title_snail_frame .word ?
 title_dragonfly_frame .word ?
 title_dragonfly_y_base .word ?
